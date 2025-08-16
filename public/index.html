@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <title>Live Stream</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 720px; margin: 40px auto; }
+    button { padding: 8px 14px; cursor: pointer; }
+    .row { margin: 10px 0; }
+    code { background:#f4f4f4; padding:2px 6px; border-radius:4px; }
+  </style>
+</head>
+<body>
+  <h1>Canlı Yayın Köprüsü</h1>
+
+  <div class="row"><strong>Durum:</strong> <span id="st">kontrol ediliyor…</span></div>
+  <div class="row">
+    <button id="startBtn">FFmpeg Başlat</button>
+    <button id="stopBtn">Durdur</button>
+    <button id="joinBtn">Odaya Katıl (SFU)</button>
+  </div>
+
+  <pre id="info"></pre>
+
+  <script>
+    const ST = document.getElementById('st');
+    const INFO = document.getElementById('info');
+    let joinUrl = '#';
+
+    function refresh() {
+      fetch('/api/status').then(r=>r.json()).then(s=>{
+        ST.textContent = s.running ? 'Yayın AKTİF' : 'Yayın bekliyor';
+        joinUrl = s.join;
+        INFO.textContent =
+          'UDP dinleme  : ' + s.udpListen + '\n' +
+          'RTMP push    : ' + s.rtmpPush + '\n' +
+          'Kayıt klasörü: ' + s.recordings + '\n' +
+          'Join URL     : ' + s.join + '\n';
+      });
+    }
+
+    document.getElementById('startBtn').onclick = ()=> fetch('/api/start').then(refresh);
+    document.getElementById('stopBtn').onclick  = ()=> fetch('/api/stop').then(refresh);
+    document.getElementById('joinBtn').onclick  = ()=> window.location.href = joinUrl;
+
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
